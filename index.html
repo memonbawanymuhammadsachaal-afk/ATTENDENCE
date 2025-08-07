@@ -1,0 +1,64 @@
+
+import React, { useState } from 'react';
+import useLocalStorage from './hooks/useLocalStorage';
+import { Batch, AttendanceData } from './types';
+import Header from './components/Header';
+import BatchManager from './components/BatchManager';
+import AttendancePanel from './components/AttendancePanel';
+import Icon from './components/Icon';
+
+type View = 'manage' | 'attendance';
+
+const App: React.FC = () => {
+  const [batches, setBatches] = useLocalStorage<Batch[]>('hhc-batches', []);
+  const [attendanceData, setAttendanceData] = useLocalStorage<AttendanceData>('hhc-attendance', {});
+  const [currentView, setCurrentView] = useState<View>('attendance');
+
+  const renderView = () => {
+    switch (currentView) {
+      case 'manage':
+        return <BatchManager batches={batches} setBatches={setBatches} />;
+      case 'attendance':
+        return <AttendancePanel batches={batches} attendanceData={attendanceData} setAttendanceData={setAttendanceData} />;
+      default:
+        return null;
+    }
+  };
+
+  const getButtonClass = (view: View) => {
+    const baseClass = "inline-flex items-center justify-center w-full px-4 py-3 font-medium text-sm border-b-2 focus:outline-none";
+    if (currentView === view) {
+      return `${baseClass} border-indigo-500 text-indigo-600 bg-indigo-50`;
+    }
+    return `${baseClass} border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300`;
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100">
+      <Header />
+      <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        <div className="px-4 py-6 sm:px-0">
+          <div className="bg-white rounded-lg shadow">
+            <div className="border-b border-gray-200">
+              <nav className="-mb-px flex" aria-label="Tabs">
+                <button onClick={() => setCurrentView('attendance')} className={getButtonClass('attendance')}>
+                  <Icon name="calendar" className="-ml-0.5 mr-2 h-5 w-5" />
+                  Take Attendance
+                </button>
+                <button onClick={() => setCurrentView('manage')} className={`${getButtonClass('manage')} border-l border-gray-200`}>
+                  <Icon name="users" className="-ml-0.5 mr-2 h-5 w-5" />
+                  Manage Batches
+                </button>
+              </nav>
+            </div>
+            <div className="p-4 md:p-6">
+              {renderView()}
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default App;
